@@ -1,8 +1,9 @@
 const express= require('express');
 const app = express();
 const cookieparser= require('cookie-parser');
-const authRouters = require('../src/router/auth.routes');
-const foodPartnerRouters = require('../src/router/foodpartner.routes');
+const authRouters = require('./router/auth.routes');
+const foodPartnerRouters = require('./router/foodpartner.routes');
+const foodRouters = require('./router/food.routes');
 app.use(express.json())
 app.use(cookieparser())
 //as directly the data is not readable by the server so this middleware used 
@@ -12,4 +13,5 @@ app.get("/",(req,res)=>{
 })
 app.use('/api/auth/user',authRouters);
 app.use('/api/food-partner', foodPartnerRouters);
+app.use('/api/food', foodRouters);
 module.exports = app;
