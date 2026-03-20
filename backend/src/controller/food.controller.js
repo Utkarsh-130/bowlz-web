@@ -1,21 +1,32 @@
 const mongoose = require('mongoose');
 const foodModel = require('../models/Food.model');
 
-// Create a new food item
 const addFoodItem = async (req, res) => {
     try {
-        const { name, description, price, image, category } = req.body;
+        const { name, description, price, category } = req.body;
 
-        if (!name || !description || !price || !image || !category) {
-            return res.status(400).json({ message: "All fields are required" });
+     // adding the thing using multer
+        const image = req.files && req.files.image ? req.files.image[0].path : req.body.image;
+        const video = req.files && req.files.video ? req.files.video[0].path : req.body.video;
+
+        const missingFields = [];
+        if (!name) missingFields.push('name');
+        if (!description) missingFields.push('description');
+        if (!price) missingFields.push('price');
+    
+        if (!category) missingFields.push('category');
+
+        if (missingFields.length > 0) {
+            return res.status(400).json({ message: `Missing required fields: ${missingFields.join(', ')}` });
         }
 
         const newFood = new foodModel({
+            video,
             name,
             description,
-            price,
-            image,
-            category
+            price: parseFloat(price),
+            category,
+         
         });
 
         await newFood.save();
@@ -25,7 +36,6 @@ const addFoodItem = async (req, res) => {
     }
 };
 
-// Get all food items
 const getAllFoodItems = async (req, res) => {
     try {
         const foods = await foodModel.find({});
@@ -60,12 +70,16 @@ const updateFoodItem = async (req, res) => {
 
         // Filter out undefined fields so we don't accidentally overwrite existing data with nulls
         const updateData = {};
-        const allowedFields = ['name', 'description', 'price', 'image', 'category', 'available'];
+        const allowedFields = ['name', 'description', 'price', 'image', 'category', 'available', 'video'];
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
                 updateData[field] = req.body[field];
             }
         });
+
+        // Handle file updates if new files were uploaded
+        if (req.files && req.files.image) updateData.image = req.files.image[0].path;
+        if (req.files && req.files.video) updateData.video = req.files.video[0].path;
 
         const updatedFood = await foodModel.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
 

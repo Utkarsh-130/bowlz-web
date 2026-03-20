@@ -13,9 +13,9 @@ const foodSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
-  image: {
+ 
+  video: {
     type: String,
-    required: true,
   },
   category: {
     type: String,
