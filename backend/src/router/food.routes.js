@@ -3,13 +3,10 @@ const router = express.Router();
 const foodController = require('../controller/food.controller');
 const multer = require('multer');
 
-// Configure multer to save files in the 'uploads/' directory
-const upload = multer({ dest: 'uploads/' });
-
-const uploadFields = upload.fields([
-    { name: 'image', maxCount: 1 },
-    { name: 'video', maxCount: 1 }
-]);
+// Configure multer to save files in memory
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+const uploadFields = upload.fields([{ name: 'video', maxCount: 1 }]);
 
 router.post('/', uploadFields, foodController.addFoodItem);
 
