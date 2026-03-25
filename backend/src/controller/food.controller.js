@@ -1,13 +1,17 @@
 const mongoose = require('mongoose');
 const foodModel = require('../models/Food.model');
+const { uploadfile } = require('./service/storage.service');
 
 const addFoodItem = async (req, res) => {
     try {
         const { name, description, price, category } = req.body;
 
-     // adding the thing using multer
-        const image = req.files && req.files.image ? req.files.image[0].path : req.body.image;
-        const video = req.files && req.files.video ? req.files.video[0].path : req.body.video;
+        let video = req.body.video;
+
+        if (req.files && req.files.video) {
+            const videoRes = await uploadfile(req.files.video[0].buffer, req.files.video[0].originalname);
+            video = videoRes.url;
+        }
 
         const missingFields = [];
         if (!name) missingFields.push('name');
@@ -70,16 +74,17 @@ const updateFoodItem = async (req, res) => {
 
         // Filter out undefined fields so we don't accidentally overwrite existing data with nulls
         const updateData = {};
-        const allowedFields = ['name', 'description', 'price', 'image', 'category', 'available', 'video'];
+        const allowedFields = ['name', 'description', 'price', 'category', 'available', 'video'];
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
                 updateData[field] = req.body[field];
             }
         });
 
-        // Handle file updates if new files were uploaded
-        if (req.files && req.files.image) updateData.image = req.files.image[0].path;
-        if (req.files && req.files.video) updateData.video = req.files.video[0].path;
+        if (req.files && req.files.video) {
+            const videoRes = await uploadfile(req.files.video[0].buffer, req.files.video[0].originalname);
+            updateData.video = videoRes.url;
+        }
 
         const updatedFood = await foodModel.findByIdAndUpdate(req.params.id, updateData, { new: true, runValidators: true });
 
