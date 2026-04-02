@@ -16,6 +16,7 @@ async function uploadfile(file, fileName) {
             file: file,
             fileName: fileName
         });
+        console.log("Uploaded file URL:", response.url);
         return response;
     } catch (error) {
         console.error("ImageKit upload error:", error);

@@ -8,8 +8,9 @@ const addFoodItem = async (req, res) => {
 
         let video = req.body.video;
 
-        if (req.files && req.files.video) {
-            const videoRes = await uploadfile(req.files.video[0].buffer, req.files.video[0].originalname);
+        const uploadedFile = req.file || (req.files && req.files.video ? req.files.video[0] : null);
+        if (uploadedFile) {
+            const videoRes = await uploadfile(uploadedFile.buffer, uploadedFile.originalname);
             video = videoRes.url;
         }
 
@@ -34,7 +35,7 @@ const addFoodItem = async (req, res) => {
         });
 
         await newFood.save();
-        res.status(201).json({ message: "Food item added successfully", food: newFood });
+        res.status(201).json({ message: "Food item added successfully", food: newFood.toObject() });
     } catch (error) {
         res.status(500).json({ message: "Error adding food item", error: error.message });
     }
@@ -42,7 +43,7 @@ const addFoodItem = async (req, res) => {
 
 const getAllFoodItems = async (req, res) => {
     try {
-        const foods = await foodModel.find({});
+        const foods = await foodModel.find({}).lean();
         res.status(200).json({ foods });
     } catch (error) {
         res.status(500).json({ message: "Error fetching food items", error: error.message });
@@ -59,7 +60,7 @@ const getFoodItemById = async (req, res) => {
         if (!food) {
             return res.status(404).json({ message: "Food item not found" });
         }
-        res.status(200).json({ food });
+        res.status(200).json({ food: food.toObject() });
     } catch (error) {
         res.status(500).json({ message: "Error fetching food item", error: error.message });
     }
@@ -72,7 +73,7 @@ const updateFoodItem = async (req, res) => {
             return res.status(400).json({ message: "Invalid food item ID format" });
         }
 
-        // Filter out undefined fields so we don't accidentally overwrite existing data with nulls
+     
         const updateData = {};
         const allowedFields = ['name', 'description', 'price', 'category', 'available', 'video'];
         allowedFields.forEach(field => {
@@ -81,8 +82,9 @@ const updateFoodItem = async (req, res) => {
             }
         });
 
-        if (req.files && req.files.video) {
-            const videoRes = await uploadfile(req.files.video[0].buffer, req.files.video[0].originalname);
+        const uploadedFile = req.file || (req.files && req.files.video ? req.files.video[0] : null);
+        if (uploadedFile) {
+            const videoRes = await uploadfile(uploadedFile.buffer, uploadedFile.originalname);
             updateData.video = videoRes.url;
         }
 
@@ -92,7 +94,7 @@ const updateFoodItem = async (req, res) => {
             return res.status(404).json({ message: "Food item not found" });
         }
 
-        res.status(200).json({ message: "Food item updated successfully", food: updatedFood });
+        res.status(200).json({ message: "Food item updated successfully", food: updatedFood.toObject() });
     } catch (error) {
         res.status(500).json({ message: "Error updating food item", error: error.message });
     }
