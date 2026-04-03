@@ -1,16 +1,20 @@
 const mongoose = require('mongoose');
 const foodModel = require('../models/Food.model');
 const { uploadfile } = require('./service/storage.service');
-
+const {v4: uuidv4} = require('uuid');
 const addFoodItem = async (req, res) => {
     try {
+        if (!req.body) {
+            return res.status(400).json({ message: "Request body is missing. Ensure you are sending multipart/form-data and using a parser like multer." });
+        }
+
         const { name, description, price, category } = req.body;
 
         let video = req.body.video;
 
         const uploadedFile = req.file || (req.files && req.files.video ? req.files.video[0] : null);
         if (uploadedFile) {
-            const videoRes = await uploadfile(uploadedFile.buffer, uploadedFile.originalname);
+            const videoRes = await uploadfile(uploadedFile.buffer, uuidv4() + uploadedFile.originalname);
             video = videoRes.url;
         }
 
