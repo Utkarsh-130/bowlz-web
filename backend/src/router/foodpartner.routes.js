@@ -6,7 +6,7 @@ const jwt = require('jsonwebtoken');
 
 router.post('/register', async (req, res) => {
     try {
-        const { name, email, password, phone, address } = req.body;
+        const { name, contactName, email, password, phone, address } = req.body;
 
         const existingPartner = await foodPartnerModel.findOne({ email });
         if (existingPartner) {
@@ -16,7 +16,7 @@ router.post('/register', async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newPartner = new foodPartnerModel({
-            name, email, password: hashedPassword, phone, address
+            name, contactName, email, password: hashedPassword, phone, address
         });
 
         await newPartner.save();

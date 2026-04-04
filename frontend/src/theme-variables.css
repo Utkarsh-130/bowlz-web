@@ -1,0 +1,47 @@
+:root {
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --max-width: 420px;
+  
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 1rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 2rem;
+  
+  --border-radius-sm: 8px;
+  --border-radius-md: 16px;
+  --border-radius-lg: 32px;
+  
+  /* Vibrant background for glassmorphism contrast */
+  --bg-gradient: radial-gradient(circle at top right, #818cf8, transparent),
+                 radial-gradient(circle at bottom left, #c084fc, transparent),
+                 linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  
+  --glass-bg: rgba(255, 255, 255, 0.18);
+  --glass-border: rgba(255, 255, 255, 0.25);
+  --glass-blur: blur(24px);
+  
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --accent-color: #4f46e5;
+  --accent-hover: #4338ca;
+  --input-bg: rgba(255, 255, 255, 0.25);
+  --shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-gradient: radial-gradient(circle at top right, #312e81, transparent),
+                   radial-gradient(circle at bottom left, #581c87, transparent),
+                   linear-gradient(135deg, #010409 0%, #0d1117 100%);
+                   
+    --glass-bg: rgba(13, 17, 23, 0.35);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    
+    --text-primary: #f0f6fc;
+    --text-secondary: #94a3b8;
+    --accent-color: #818cf8;
+    --accent-hover: #6366f1;
+    --input-bg: rgba(15, 23, 42, 0.4);
+    --shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+  }
+}

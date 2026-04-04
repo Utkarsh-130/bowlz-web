@@ -61,7 +61,7 @@ function logoutUser(req,res){
     });
 }
 async function registerFoodPartner(req,res) {
-    const {name,email,password}= req.body;
+    const {name,contactName,email,password,phone,address,}= req.body;
     const isUserexisting = await foodPartnerModel.findOne({email});
     if(isUserexisting){
         return res.status(400).json({
@@ -72,6 +72,9 @@ async function registerFoodPartner(req,res) {
     const hashed= await bcrypt.hash(password,10);
     const foodPartner = await foodPartnerModel.create({
         name,
+        contactName,
+        phone,
+        address,
         email,
         password:hashed
 
@@ -85,7 +88,10 @@ async function registerFoodPartner(req,res) {
         foodPartner:{
             _id:foodPartner._id,
             email:foodPartner.email,
-            name:foodPartner.name
+            name:foodPartner.name,
+            contactName:foodPartner.contactName,
+            phone:foodPartner.phone,
+            address:foodPartner.address
         }
     });
 }
@@ -109,7 +115,7 @@ async function loginFoodPartner(req,res){
     res.cookie('token',token);
     res.status(200).json({
         message: "Foodpartner logged in successfully",
-        foodPartner: { _id: foodPartner._id, email: foodPartner.email, name: foodPartner.name },
+        foodPartner: { _id: foodPartner._id, email: foodPartner.email, name: foodPartner.name,contactName:foodPartner.contactName,phone:foodPartner.phone,address:foodPartner.address    },
         token
     });
 }
