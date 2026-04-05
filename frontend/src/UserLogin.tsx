@@ -1,22 +1,43 @@
 import './shared.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { useState } from 'react';
 
 export default function UserLogin() {
+    const [formData, setFormData] = useState({
+    email: '',
+    password: ''
+  });
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+const navigate = useNavigate();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const response = await axios.post('http://localhost:3000/api/auth/user', formData,{
+      withCredentials: true,
+    });
+    } catch (error) {
+      console.error(error);
+    } 
+   navigate('/');
+  };
   return (
     <main className="auth-container">
-      <div className="glass-card">
-        <div className="auth-header">
+      <div className="auth-header">
+        <span className="user-badge">User</span>  
           <h1>Welcome Back</h1>
           <p>Login to your account</p>
         </div>
-        <form>
+        <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="email">Email Address</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" required />
+            <input type="email" id="email" name="email" placeholder="you@example.com" value={formData.email} onChange={handleChange} required />
           </div>
           <div className="form-group">
             <label htmlFor="password">Password</label>
-            <input type="password" id="password" name="password" placeholder="••••••••" required />
+            <input type="password" id="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange} required />
           </div>
           <button type="submit" className="btn-primary">Log In</button>
         </form>
@@ -26,7 +47,7 @@ export default function UserLogin() {
             Looking to partner? <Link to="/partner-registration">Register as Food Partner</Link>
           </div>
         </div>
-      </div>
-    </main>
+     </main>
+
   );
 }
