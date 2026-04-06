@@ -16,7 +16,7 @@ export default function PartnerLogin() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await axios.post('http://localhost:3000/api/food-partner', formData,{
+      const response = await axios.post('http://localhost:3000/api/food-partner/login', formData,{
 // this saves the cookie in the response  
       withCredentials: true,
     });

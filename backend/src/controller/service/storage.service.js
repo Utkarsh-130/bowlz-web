@@ -12,14 +12,19 @@ const imagekit = new ImageKit({
 
 async function uploadfile(file, fileName) {
     try {
+        console.log("Calling ImageKit.upload with name:", fileName);
         const response = await imagekit.upload({
             file: file,
             fileName: fileName
         });
-        console.log("Uploaded file URL:", response.url);
+        
+        if (!response.url) {
+            console.warn("ImageKit response missing URL field. Full response:", response);
+        }
+        
         return response;
     } catch (error) {
-        console.error("ImageKit upload error:", error);
+        console.error("FULL IMAGEKIT ERROR:", JSON.stringify(error, null, 2));
         throw error;
     }
 }

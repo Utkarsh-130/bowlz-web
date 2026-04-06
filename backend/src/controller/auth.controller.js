@@ -3,7 +3,16 @@ const userModel = require('../models/user.model');
 const jwt = require('jsonwebtoken')
 const foodPartnerModel = require('../models/Foodpartner.model');
 async function registerUser(req,res) {
-    const{fullName,email,password}=req.body;
+    if (!req.body) {
+        return res.status(400).json({ message: "Request body is missing" });
+    }
+    const { email, password } = req.body;
+    const fullName = req.body.fullName || req.body.name;
+    
+    if (!fullName || !email || !password) {
+        return res.status(400).json({ message: "Missing required fields: fullName (or name), email, or password" });
+    }
+    
     const isUserexisting = await userModel.findOne({email});
     if(isUserexisting)return res.status(400).json({
         "message":"User already exists"
@@ -31,7 +40,13 @@ async function registerUser(req,res) {
 }
 
 async function loginUser(req,res){
+    if (!req.body) {
+        return res.status(400).json({ message: "Request body is missing" });
+    }
     const{email,password}=req.body;
+    if (!email || !password) {
+        return res.status(400).json({ message: "Missing required fields: email or password" });
+    }
     const user = await userModel.findOne({email});
     if(!user){
         return res.status(400).json({
@@ -61,7 +76,15 @@ function logoutUser(req,res){
     });
 }
 async function registerFoodPartner(req,res) {
+    if (!req.body) {
+        return res.status(400).json({ message: "Request body is missing" });
+    }
     const {name,contactName,email,password,phone,address,}= req.body;
+    
+    if (!name || !contactName || !email || !password || !phone || !address) {
+        return res.status(400).json({ message: "Missing required fields for food partner registration" });
+    }
+    
     const isUserexisting = await foodPartnerModel.findOne({email});
     if(isUserexisting){
         return res.status(400).json({
@@ -96,7 +119,13 @@ async function registerFoodPartner(req,res) {
     });
 }
 async function loginFoodPartner(req,res){
+    if (!req.body) {
+        return res.status(400).json({ message: "Request body is missing" });
+    }
     const{email,password}=req.body;
+    if (!email || !password) {
+        return res.status(400).json({ message: "Missing required fields: email or password" });
+    }
     const foodPartner = await foodPartnerModel.findOne({email});
     if(!foodPartner){
         return res.status(400).json({

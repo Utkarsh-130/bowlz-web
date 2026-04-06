@@ -8,14 +8,27 @@ const addFoodItem = async (req, res) => {
             return res.status(400).json({ message: "Request body is missing. Ensure you are sending multipart/form-data and using a parser like multer." });
         }
 
-        const { name, description, price, category } = req.body;
+        console.log("AddFoodItem request body:", req.body);
+        console.log("--- DEBUG: Food Upload Start ---");
+        const { name, description, price, category, instructions, calories } = req.body;
+        console.log("Fields received from body:", { name, category, price });
 
         let video = req.body.video;
 
         const uploadedFile = req.file || (req.files && req.files.video ? req.files.video[0] : null);
+        
         if (uploadedFile) {
-            const videoRes = await uploadfile(uploadedFile.buffer, uuidv4() + uploadedFile.originalname);
-            video = videoRes.url;
+            console.log("File detected in request:", uploadedFile.originalname);
+            try {
+                const videoRes = await uploadfile(uploadedFile.buffer, uuidv4() + uploadedFile.originalname);
+                console.log("ImageKit upload successful. URL:", videoRes.url);
+                video = videoRes.url;
+            } catch (err) {
+                console.error("ImageKit upload FAILED:", err.message);
+                throw new Error("ImageKit upload failed: " + err.message);
+            }
+        } else {
+            console.log("No file detected by Multer. Checked req.file and req.files.video.");
         }
 
         const missingFields = [];
@@ -35,6 +48,8 @@ const addFoodItem = async (req, res) => {
             description,
             price: parseFloat(price),
             category,
+            instructions,
+            calories: calories ? parseFloat(calories) : undefined
          
         });
 
@@ -47,9 +62,12 @@ const addFoodItem = async (req, res) => {
 
 const getAllFoodItems = async (req, res) => {
     try {
+        console.log("GET Request received for /api/food");
         const foods = await foodModel.find({}).lean();
+        console.log(`Found ${foods.length} food items in DB`);
         res.status(200).json({ foods });
     } catch (error) {
+        console.error("Error in getAllFoodItems:", error.message);
         res.status(500).json({ message: "Error fetching food items", error: error.message });
     }
 };
@@ -79,7 +97,7 @@ const updateFoodItem = async (req, res) => {
 
      
         const updateData = {};
-        const allowedFields = ['name', 'description', 'price', 'category', 'available', 'video'];
+        const allowedFields = ['name', 'description', 'price', 'category', 'available', 'video', 'instructions', 'calories'];
         allowedFields.forEach(field => {
             if (req.body[field] !== undefined) {
                 updateData[field] = req.body[field];
@@ -89,6 +107,7 @@ const updateFoodItem = async (req, res) => {
         const uploadedFile = req.file || (req.files && req.files.video ? req.files.video[0] : null);
         if (uploadedFile) {
             const videoRes = await uploadfile(uploadedFile.buffer, uploadedFile.originalname);
+            console.log("UpdateFoodItem ImageKit response:", videoRes);
             updateData.video = videoRes.url;
         }
 

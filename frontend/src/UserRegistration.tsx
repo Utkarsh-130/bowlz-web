@@ -8,6 +8,8 @@ export default function UserRegistration() {
     email: '',
     password: ''
   });
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -16,12 +18,24 @@ export default function UserRegistration() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:3000/api/auth/user', formData,{
+      setError('');
+      setSuccess(false);
+      const response = await axios.post('http://localhost:3000/api/auth/user/register', formData,{
 // this saves the cookie in the response  
       withCredentials: true,
     });
+    if (response.status === 201) {
+      setSuccess(true);
+    }
     } catch (error) {
-      console.error(error);
+      if (axios.isAxiosError(error)) {
+        const message = error.response?.data?.message || error.message;
+        setError(message === "User already exists" ? "User exists" : message);
+        console.error("Registration Error:", message);
+      } else {
+        setError("An unexpected error occurred");
+        console.error("Unexpected Error:", error);
+      }
     } 
      
   };
@@ -32,6 +46,8 @@ export default function UserRegistration() {
           <h1>Join Bowlz</h1>
           <p>Create an account to get started</p>
         </div>
+        {error && <div className="error-message" style={{ color: '#ff4d4d', marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>{error}</div>}
+        {success && <div className="success-message" style={{ color: '#2ed573', marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>User registered successfully! <Link to="/user-login" style={{ color: '#2ed573', fontWeight: 'bold' }}>Login now</Link></div>}
          <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="name">Full Name</label>

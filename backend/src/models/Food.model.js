@@ -13,13 +13,21 @@ const foodSchema = new mongoose.Schema({
     type: Number,
     required: true,
   },
- 
+
   video: {
     type: String,
   },
   category: {
     type: String,
     required: true,
+  },
+  instructions: {
+    type: String,
+    required: false,
+  },
+  calories: {
+    type: Number,
+    required: false,
   },
   available: {
     type: Boolean,

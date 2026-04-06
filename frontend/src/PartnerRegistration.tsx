@@ -4,29 +4,37 @@ import axios from 'axios';
 import { useState } from 'react';
 export default function PartnerRegistration() {
     const [formData, setFormData] = useState({
-    businessName: '',
-    phone: '',
     name: '',
+    phone: '',
+    contactName: '',
     email: '',
     address: '',
     password: ''
   });
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:3000/api/food-partner/register', formData,{
+      setError('');
+      setSuccess(false);
+      const response = await axios.post('http://localhost:3000/api/food-partner/register', formData,{
 // this saves the cookie in the response  
       withCredentials: true,
     });
+    if (response.status === 201) {
+      setSuccess(true);
+    }
     } catch (error) {
       if (axios.isAxiosError(error)) {
-     
-        console.error("Server Error:", error.response?.data || error.message);
+        const message = error.response?.data?.message || error.message;
+        setError(message === "Partner already exists" ? "Partner exists" : message);
+        console.error("Server Error:", message);
       } else {
-     
+        setError("An unexpected error occurred");
         console.error("Unexpected Error:", error);
       }
     } 
@@ -42,15 +50,18 @@ export default function PartnerRegistration() {
         <p>Join our network of food partners</p>
       </div>
 
+      {error && <div className="error-message" style={{ color: '#ff4d4d', marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>{error}</div>}
+      {success && <div className="success-message" style={{ color: '#2ed573', marginBottom: '1rem', textAlign: 'center', fontSize: '0.9rem' }}>Partner registered successfully! <Link to="/partner-login" style={{ color: '#2ed573', fontWeight: 'bold' }}>Login now</Link></div>}
+
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label htmlFor="businessName">Business Name</label>
+          <label htmlFor="name">Business Name</label>
           <input
             type="text"
-            id="businessName"
-            name="businessName"
+            id="name"
+            name="name"
             placeholder="My Awesome Restaurant"
-            value={formData.businessName}
+            value={formData.name}
             onChange={handleChange}
             required
           />
@@ -70,13 +81,13 @@ export default function PartnerRegistration() {
         </div>
 
         <div className="form-group">
-          <label htmlFor="name">Contact Person</label>
+          <label htmlFor="contactName">Contact Person</label>
           <input
             type="text"
-            id="name"
-            name="name"
+            id="contactName"
+            name="contactName"
             placeholder="Jane Smith"
-            value={formData.name}
+            value={formData.contactName}
             onChange={handleChange}
             required
           />
