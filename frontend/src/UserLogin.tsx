@@ -2,6 +2,7 @@ import './shared.css';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useState } from 'react';
+import PageWrapper from './components/ui/PageWrapper';
 
 export default function UserLogin() {
     const [formData, setFormData] = useState({
@@ -29,11 +30,19 @@ const navigate = useNavigate();
       }
     } 
   };
+  const handleSampleCredentials = () => {
+    setFormData({
+      email: 'user@bowlz.com',
+      password: 'password123'
+    });
+  };
+
   return (
-    <main className="auth-container">
-      <div className="glass-card">
-        <div className="auth-header">
-          <span className="user-badge">User</span>  
+    <PageWrapper>
+      <main className="auth-container">
+        <div className="glass-card">
+          <div className="auth-header">
+            <span className="user-badge">User</span>  
             <h1>Welcome Back</h1>
             <p>Login to your account</p>
           </div>
@@ -47,6 +56,7 @@ const navigate = useNavigate();
               <input type="password" id="password" name="password" placeholder="••••••••" value={formData.password} onChange={handleChange} required />
             </div>
             <button type="submit" className="btn-primary">Log In</button>
+            <button type="button" className="btn-secondary" onClick={handleSampleCredentials} style={{ marginTop: '0.5rem', width: '100%' }}>Sample Credentials</button>
           </form>
           <div className="auth-footer">
             Don't have an account? <Link to="/user-registration">Sign up</Link>
@@ -55,6 +65,7 @@ const navigate = useNavigate();
             </div>
           </div>
         </div>
-     </main>
+      </main>
+    </PageWrapper>
   );
 }
