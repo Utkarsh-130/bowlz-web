@@ -37,13 +37,6 @@ export default function Navbar() {
       href: "/tracker",
     },
     {
-      title: "Profile",
-      icon: (
-        <IconUser className="h-full w-full text-neutral-500 dark:text-neutral-300" />
-      ),
-      href: "/user-login",
-    },
-    {
       title: "Settings",
       icon: (
         <IconSettings className="h-full w-full text-neutral-500 dark:text-neutral-300" />

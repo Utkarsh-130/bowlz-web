@@ -1,0 +1,256 @@
+.category-page-container {
+  display: flex;
+  min-height: 100vh;
+  background: #050505;
+  color: #fff;
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  padding: 24px;
+  gap: 24px;
+  position: relative;
+}
+
+/* Floating Blobs */
+.floating-blob {
+  pointer-events: none;
+}
+
+/* Main Content Area */
+.category-main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Category Hero Box (More Fun!) */
+.category-hero-box {
+  height: 320px;
+  border-radius: 40px;
+  background: linear-gradient(135deg, #1a0a0a 0%, #050505 100%);
+  backdrop-filter: blur(20px);
+  border: 4px solid #e63946;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 0 40px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(230, 57, 70, 0.2), inset 0 0 40px rgba(230, 57, 70, 0.1);
+  text-align: center;
+  transform: perspective(1000px) rotateX(2deg);
+}
+
+.hero-sticker-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-sticker {
+  position: absolute;
+  font-size: 4rem;
+  filter: drop-shadow(0 0 20px rgba(230, 57, 70, 0.3));
+  cursor: pointer;
+  pointer-events: all;
+  z-index: 2;
+}
+
+.hero-title {
+  font-size: 6rem;
+  margin: 0;
+  color: #fff;
+  background: linear-gradient(to bottom, #fff 30%, #e63946);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -2px;
+  filter: drop-shadow(0 0 30px rgba(230, 57, 70, 0.4));
+  z-index: 5;
+  position: relative;
+}
+
+.hero-subtitle {
+  font-size: 1.5rem;
+  color: #94a3b8;
+  margin-top: 10px;
+  font-weight: 500;
+  z-index: 5;
+  position: relative;
+}
+
+/* Fun Pills (Horizontal Filters) */
+.horizontal-filters {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 15px 5px;
+  scrollbar-width: none;
+}
+
+.horizontal-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.fun-pill {
+  padding: 16px 32px;
+  border-radius: 20px;
+  background: #111;
+  border: 2px solid rgba(255, 255, 255, 0.05);
+  color: #cbd5e1;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 0 #000;
+  transition: all 0.1s ease;
+}
+
+.fun-pill .pill-icon {
+  font-size: 1.4rem;
+}
+
+.fun-pill:hover {
+  border-color: #e63946;
+  color: #fff;
+}
+
+.fun-pill.active {
+  background: #e63946;
+  color: #fff;
+  border-color: #ff5f6d;
+  box-shadow: 0 4px 0 #9b2226;
+  transform: translateY(4px);
+}
+
+/* Fun Video Grid */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 40px;
+  padding-bottom: 60px;
+}
+
+.fun-video-card {
+  height: 480px;
+  border-radius: 40px;
+  background: #111;
+  border: 3px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+
+.card-media-wrapper {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 35px 35px 0 0;
+}
+
+.card-video-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.fun-video-card:hover .card-video-preview {
+  transform: scale(1.1);
+}
+
+.card-badge-fun {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: #e63946;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 15px;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  box-shadow: 0 10px 20px rgba(230, 57, 70, 0.3);
+  z-index: 10;
+}
+
+.card-info-box {
+  padding: 24px;
+  background: linear-gradient(to bottom, #111, #080808);
+}
+
+.card-title-fun {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+
+.card-meta-fun {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.action-dot {
+  width: 6px;
+  height: 6px;
+  background: #e63946;
+  border-radius: 50%;
+}
+
+/* No Results Box */
+.no-result-box {
+  text-align: center;
+  padding: 80px 0;
+}
+
+.empty-emoji {
+  font-size: 5rem;
+  display: block;
+  margin-bottom: 20px;
+}
+
+.no-result-box p {
+  font-size: 1.5rem;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .category-hero-box {
+    height: 220px;
+    border-radius: 30px;
+    border-width: 3px;
+    padding: 20px;
+  }
+  
+  .hero-title {
+    font-size: 3.5rem;
+  }
+  
+  .hero-sticker {
+    font-size: 2.5rem;
+  }
+
+  .fun-pill {
+    padding: 12px 24px;
+    font-size: 0.9rem;
+  }
+}

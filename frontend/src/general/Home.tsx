@@ -1,18 +1,23 @@
-import React, { useEffect, useState, useRef } from 'react';
-import axios from 'axios';
-import VideoCard from './VideoCard';
-import './Home.css';
+"use client"
+
+import { useEffect, useState, useRef } from 'react'
+import axios from 'axios'
+import { motion, AnimatePresence } from 'framer-motion'
+import VideoCard from './VideoCard'
+import { useSearch } from '@/context/SearchContext'
+import { Progress } from '@/components/ui/progress'
+import './Home.css'
 
 interface FoodItem {
-  _id: string;
-  name: string;
-  description: string;
-  instructions: string;
-  calories: number;
-  video?: string;
+  _id: string
+  name: string
+  description: string
+  instructions: string
+  calories: number
+  video?: string
 }
 
-const SAMPLE_FOODS = [
+const SAMPLE_FOODS: FoodItem[] = [
   {
     _id: 'sample1',
     name: 'Gourmet Salted Ribs',
@@ -37,85 +42,93 @@ const SAMPLE_FOODS = [
     calories: 720,
     video: 'https://ik.imagekit.io/cj00/557d7291-b970-484a-9486-06fb23b0a2067204663-uhd_2160_3840_24fps_hIlPT2s9e.mp4?tr=orig'
   }
-];
+]
 
-function Home() {
-  const [foods, setFoods] = useState<FoodItem[]>(SAMPLE_FOODS);
-  const [loading, setLoading] = useState(true);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  const scrollBy = (direction: 'up' | 'down') => {
-    if (containerRef.current) {
-      const scrollAmount = window.innerHeight;
-      containerRef.current.scrollBy({
-        top: direction === 'up' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      });
-    }
-  };
+export default function Home() {
+  const [foods, setFoods] = useState<FoodItem[]>(SAMPLE_FOODS)
+  const [loading, setLoading] = useState(true)
+  const [loadProgress, setLoadProgress] = useState(0)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const { searchQuery } = useSearch()
 
   useEffect(() => {
     const fetchFoods = async () => {
+      let interval = setInterval(() => {
+        setLoadProgress(prev => (prev < 90 ? prev + 10 : prev))
+      }, 200)
+
       try {
-        console.log("Fetching foods from:", 'http://localhost:3000/api/food');
-        const response = await axios.get('http://localhost:3000/api/food');
-        console.log("Backend response received:", response.data);
-        
-        if (response.data.foods) {
-          if (response.data.foods.length > 0) {
-            setFoods(response.data.foods);
-          } else {
-            console.warn("Backend returned 0 food items. Check your database.");
-          }
+        const response = await axios.get('/api/food')
+        if (response.data.foods && response.data.foods.length > 0) {
+          setFoods(response.data.foods)
         }
       } catch (error) {
-        console.error("CRITICAL: Failed to fetch from backend.", error);
+        console.error("Fetch failure", error)
       } finally {
-        setLoading(false);
+        clearInterval(interval)
+        setLoadProgress(100)
+        setTimeout(() => setLoading(false), 500)
       }
-    };
+    }
+    fetchFoods()
+  }, [])
 
-    fetchFoods();
-  }, []);
+  const filteredFoods = foods.filter(food => {
+    if (!searchQuery) return true
+    const queryNum = parseInt(searchQuery)
+    if (!isNaN(queryNum)) {
+      return food.calories <= queryNum
+    }
+    return food.name.toLowerCase().includes(searchQuery.toLowerCase())
+  }).sort((a, b) => {
+    const queryNum = parseInt(searchQuery)
+    if (!isNaN(queryNum)) {
+      return Math.abs(a.calories - queryNum) - Math.abs(b.calories - queryNum)
+    }
+    return 0
+  })
 
   if (loading) {
     return (
-      <div className="loading-container">
-        <p>Loading your feed...</p>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-neutral-950 p-8 space-y-4">
+        <p className="text-neutral-400 text-sm font-medium animate-pulse tracking-widest uppercase">Initializing Gourmet Feed</p>
+        <Progress value={loadProgress} className="w-64 h-1" />
       </div>
-    );
+    )
   }
 
   return (
-    <main className="home-container" ref={containerRef}>
-      {foods.map((food) => {
-        // Handle empty or local video URLs
-        const videoUrl = food.video?.startsWith('http') 
-          ? food.video 
-          : (food.video ? `http://localhost:3000/${food.video}` : null);
+    <motion.main 
+      className="home-container" 
+      ref={containerRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.8 }}
+    >
+      <AnimatePresence mode="popLayout">
+        {filteredFoods.length > 0 ? (
+          filteredFoods.map((food) => {
+            const videoUrl = food.video?.startsWith('http') 
+              ? food.video 
+              : (food.video ? `http://localhost:3000/${food.video}` : null)
 
-        return (
-          <VideoCard
-            key={food._id}
-            videoUrl={videoUrl || ''} 
-            name={food.name}
-            description={food.description}
-            instructions={food.instructions}
-            calories={food.calories}
-          />
-        );
-      })}
-
-      <div className="nav-buttons-container">
-        <button className="nav-btn up" onClick={() => scrollBy('up')} aria-label="Scroll Up">
-          ↑
-        </button>
-        <button className="nav-btn down" onClick={() => scrollBy('down')} aria-label="Scroll Down">
-          ↓
-        </button>
-      </div>
-    </main>
-  );
+            return (
+              <VideoCard
+                key={food._id}
+                videoUrl={videoUrl || ''} 
+                name={food.name}
+                description={food.description}
+                instructions={food.instructions}
+                calories={food.calories}
+              />
+            )
+          })
+        ) : (
+          <div className="flex flex-col items-center justify-center h-screen text-neutral-500">
+            <p className="text-lg">No dishes found under {searchQuery} calories</p>
+          </div>
+        )}
+      </AnimatePresence>
+    </motion.main>
+  )
 }
-
-export default Home;
