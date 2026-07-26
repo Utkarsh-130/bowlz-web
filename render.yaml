@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: bowlz-backend
+    env: docker
+    rootDir: backend
+    plan: free # Change to a paid plan if needed
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: IMAGEKIT_PUBLIC_KEY
+        sync: false
+      - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
+      - key: IMAGEKIT_URL_ENDPOINT
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: PORT
+        value: 3000

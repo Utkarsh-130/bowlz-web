@@ -22,7 +22,7 @@ export default function PartnerRegistration() {
     try {
       setError('');
       setSuccess(false);
-      const response = await axios.post('http://localhost:3000/api/food-partner/register', formData,{
+      const response = await axios.post('/api/food-partner/register', formData,{
 // this saves the cookie in the response  
       withCredentials: true,
     });

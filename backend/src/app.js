@@ -8,7 +8,7 @@ const foodPartnerRouters = require('./router/foodpartner.routes');
 const foodRouters = require('./router/food.routes');
 const cors = require('cors');
 // allowing cross origin requests
-app.use(cors({origin: 'http://localhost:5173', credentials: true}));
+app.use(cors({origin: process.env.FRONTEND_URL || 'http://localhost:5173', credentials: true}));
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cookieparser())
